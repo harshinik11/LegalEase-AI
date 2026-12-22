@@ -39,13 +39,19 @@ from rag_engine import chunk_document
 load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
-INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
+
+# Use writable temporary storage on Vercel
+if os.environ.get("VERCEL"):
+    RUNTIME_DIR = "/tmp/legalease"
+else:
+    RUNTIME_DIR = BASE_DIR
+
+UPLOAD_DIR = os.path.join(RUNTIME_DIR, "uploads")
+INSTANCE_DIR = os.path.join(RUNTIME_DIR, "instance")
 SECRET_KEY_FILE = os.path.join(INSTANCE_DIR, ".secret_key")
+
 ALLOWED_EXTENSIONS = {"pdf", "docx", "txt"}
 MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024  # 10 MB
-
-
 def _get_or_create_secret_key():
     """Return SECRET_KEY from environment or a persistent local dev key file."""
     env_key = os.environ.get("SECRET_KEY", "").strip()
