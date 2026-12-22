@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LegalEase AI{% endblock %} – Legal Document Simplifier</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-legalease sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('index') }}">
+        <span class="brand-icon"><i class="bi bi-shield-check"></i></span>
+        <span>LegalEase <span class="text-info">AI</span></span>
+      </a>
+      <button
+        class="navbar-toggler border-0"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNav"
+        aria-controls="mainNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+              Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'dictionary' %}active{% endif %}" href="{{ url_for('dictionary') }}">
+              Legal Dictionary
+            </a>
+          </li>
+          {% if session.get('user_id') %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ['dashboard', 'view_document'] %}active{% endif %}" href="{{ url_for('dashboard') }}">
+              Dashboard
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+          {% if session.get('user_id') %}
+            <span class="text-light small me-2 d-none d-lg-inline">
+              <i class="bi bi-person-circle me-1"></i>{{ session.get('user_name') }}
+            </span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm px-3 rounded-3">
+              <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm px-3 rounded-3">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-accent btn-sm px-3">Get Started</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mt-3">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Required Legal Disclaimer -->
+  <div class="disclaimer-bar mt-5">
+    <div class="container text-center">
+      <i class="bi bi-info-circle-fill text-primary me-1"></i>
+      <strong>Disclaimer:</strong> LegalEase AI provides informational assistance only and does not replace professional legal advice.
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div>
+        <strong class="text-white">LegalEase AI</strong> &mdash; Legal Document Simplifier
+      </div>
+      <div class="d-flex gap-3">
+        <a href="{{ url_for('index') }}" class="text-light text-decoration-none opacity-75">Home</a>
+        <a href="{{ url_for('dictionary') }}" class="text-light text-decoration-none opacity-75">Legal Dictionary</a>
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}" class="text-light text-decoration-none opacity-75">Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="text-light text-decoration-none opacity-75">Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

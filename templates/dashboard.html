@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <!-- Welcome Header -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1" style="color: var(--navy-800);">
+        Welcome, {{ session.get('user_name') }}
+      </h2>
+      <p class="text-muted mb-0">Upload a legal PDF, DOCX, or TXT document to simplify it and chat with cited RAG answers.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      {% if gemini_configured %}
+        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+          <i class="bi bi-check-circle-fill me-1"></i>Gemini AI Ready
+        </span>
+      {% else %}
+        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-2 rounded-pill">
+          <i class="bi bi-cpu-fill me-1"></i>Local Mode Active (RAG + NLP)
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg">
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.total_docs }}</div>
+        <div class="stat-label">Analyzed Docs</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg">
+      <div class="stat-card" style="border-left-color: #dc2626;">
+        <div class="stat-value">{{ stats.pdf_count }}</div>
+        <div class="stat-label">PDF Files</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg">
+      <div class="stat-card" style="border-left-color: #2563eb;">
+        <div class="stat-value">{{ stats.docx_count }}</div>
+        <div class="stat-label">DOCX Files</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg">
+      <div class="stat-card" style="border-left-color: #0ea5e9;">
+        <div class="stat-value">{{ stats.txt_count }}</div>
+        <div class="stat-label">TXT Files</div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4 col-lg">
+      <div class="stat-card" style="border-left-color: var(--navy-800);">
+        <div class="stat-value">{{ stats.total_chats }}</div>
+        <div class="stat-label">RAG Questions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mode Info Banner when no API key is configured -->
+  {% if not gemini_configured %}
+    <div class="alert alert-info border-0 shadow-sm mb-4" role="alert">
+      <div class="d-flex gap-2 align-items-start">
+        <i class="bi bi-info-circle-fill fs-5 mt-1"></i>
+        <div>
+          <strong>Running in Local Mode (No API Key Required):</strong>
+          All features work right now using offline extractive summarization, plain-language legal term interpretation, and TF-IDF RAG question answering with citations.
+          To optionally enable LLM responses, add your <code>GEMINI_API_KEY</code> to <code>.env</code> and restart the server.
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- Upload Card -->
+    <div class="col-lg-5">
+      <div class="app-card p-4 h-100">
+        <h5 class="fw-bold mb-1" style="color: var(--navy-800);">
+          <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload Legal Document
+        </h5>
+        <p class="text-muted small mb-3">Supported formats: <strong>PDF</strong>, <strong>DOCX</strong>, and <strong>TXT</strong> (max 10 MB).</p>
+
+        <form id="uploadForm" method="POST" action="{{ url_for('upload_document') }}" enctype="multipart/form-data">
+          <div id="uploadZone" class="upload-zone mb-3" role="button" tabindex="0" aria-label="Choose or drop a legal document">
+            <i class="bi bi-file-earmark-arrow-up-fill d-block mb-2"></i>
+            <div class="fw-semibold" style="color: var(--navy-800);">Click to browse or drag &amp; drop</div>
+            <div class="small text-muted">Contracts, leases, NDAs, policies, or legal notices</div>
+            <div id="selectedFileName" class="small text-muted mt-2">No file selected</div>
+            <input
+              type="file"
+              id="documentFile"
+              name="document"
+              class="d-none"
+              accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+              required
+            />
+          </div>
+
+          <button id="uploadSubmitBtn" type="submit" class="btn btn-navy w-100 py-2">
+            <i class="bi bi-stars me-1"></i>
+            {% if gemini_configured %}Upload &amp; Analyze with Gemini AI{% else %}Upload &amp; Analyze Document{% endif %}
+          </button>
+
+          <div id="uploadStatus" class="text-center mt-3 d-none">
+            <div class="loading-pill small">
+              <i class="bi bi-hourglass-split text-primary"></i>
+              Extracting text, indexing RAG chunks, and generating plain-English analysis...
+            </div>
+          </div>
+        </form>
+
+        <hr class="my-4" />
+        <div class="small text-muted">
+          <div class="fw-semibold text-dark mb-1"><i class="bi bi-shield-check text-primary me-1"></i>What you will get:</div>
+          <ul class="mb-0 ps-3">
+            <li>Plain-English simplified version &amp; summary</li>
+            <li>Detected legal terms translated to plain language</li>
+            <li>Important clauses, rights, obligations &amp; deadlines</li>
+            <li>RAG chatbot grounded in document chunks with citations</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Document History Card -->
+    <div class="col-lg-7">
+      <div class="app-card p-4 h-100">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+          <h5 class="fw-bold mb-0" style="color: var(--navy-800);">
+            <i class="bi bi-clock-history text-primary me-2"></i>Document History
+          </h5>
+          {% if documents %}
+            <div class="input-group input-group-sm" style="max-width: 240px;">
+              <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+              <input type="text" id="historySearch" class="form-control" placeholder="Search file name..." />
+            </div>
+          {% endif %}
+        </div>
+
+        {% if documents %}
+          <div class="table-responsive">
+            <table class="table table-legalease table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Document Name</th>
+                  <th>Type</th>
+                  <th>Mode</th>
+                  <th>Uploaded</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="documentHistoryBody">
+                {% for doc in documents %}
+                  {% set doc_mode = doc['analysis_mode'] if 'analysis_mode' in doc.keys() else 'local' %}
+                  <tr data-doc-row data-search-text="{{ doc['original_filename']|lower }} {{ doc['file_type']|lower }} {{ doc_mode }}">
+                    <td>
+                      <a href="{{ url_for('view_document', doc_id=doc['id']) }}" class="text-decoration-none fw-semibold" style="color: var(--navy-800);">
+                        {% if doc['file_type'] == 'PDF' %}
+                          <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>
+                        {% elif doc['file_type'] == 'DOCX' %}
+                          <i class="bi bi-file-earmark-word-fill text-primary me-1"></i>
+                        {% else %}
+                          <i class="bi bi-file-earmark-text-fill text-info me-1"></i>
+                        {% endif %}
+                        {{ doc['original_filename'] }}
+                      </a>
+                    </td>
+                    <td>
+                      {% if doc['file_type'] == 'PDF' %}
+                        <span class="badge bg-danger-subtle text-danger">{{ doc['file_type'] }}</span>
+                      {% elif doc['file_type'] == 'DOCX' %}
+                        <span class="badge bg-primary-subtle text-primary">{{ doc['file_type'] }}</span>
+                      {% else %}
+                        <span class="badge bg-info-subtle text-info-emphasis">{{ doc['file_type'] }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if doc_mode == 'gemini' %}
+                        <span class="badge bg-success-subtle text-success">Gemini</span>
+                      {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary">Local</span>
+                      {% endif %}
+                    </td>
+                    <td class="small text-muted text-nowrap">{{ doc['created_at'][:16] }}</td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        <a href="{{ url_for('view_document', doc_id=doc['id']) }}" class="btn btn-sm btn-accent">
+                          <i class="bi bi-eye me-1"></i>View
+                        </a>
+                        <form
+                          method="POST"
+                          action="{{ url_for('delete_document', doc_id=doc['id']) }}"
+                          onsubmit="return confirm('Delete this document, its RAG chunks, and chat history?');"
+                        >
+                          <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete document" aria-label="Delete document">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div id="historyNoMatch" class="text-center text-muted small py-4 d-none">
+            No documents match your search.
+          </div>
+        {% else %}
+          <div class="text-center py-5">
+            <i class="bi bi-folder2-open text-muted" style="font-size: 2.8rem;"></i>
+            <h6 class="fw-bold mt-3 mb-1">No documents analyzed yet</h6>
+            <p class="text-muted small mb-0">
+              Upload your first PDF, DOCX, or TXT document on the left to see its plain-English breakdown here.
+            </p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
