@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-badge">
+          <i class="bi bi-stars"></i> Powered by Gemini AI &amp; Local RAG
+        </div>
+        <h1 class="hero-title">
+          Understand Complex Legal Documents in Plain English
+        </h1>
+        <p class="hero-subtitle mb-4">
+          Upload contracts, rental agreements, policies, or legal notices in PDF, DOCX, or TXT format.
+          LegalEase AI simplifies jargon, summarizes key points, highlights your rights, obligations,
+          and deadlines, and lets you ask grounded RAG questions with source citations.
+        </p>
+        <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+          {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-accent btn-lg px-4">
+              <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+            </a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-accent btn-lg px-4">
+              <i class="bi bi-rocket-takeoff me-2"></i>Get Started Free
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4">
+              Sign In
+            </a>
+          {% endif %}
+          <a href="{{ url_for('dictionary') }}" class="btn btn-link text-light text-decoration-none btn-lg px-2">
+            Browse Legal Dictionary <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-preview-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-dark"><i class="bi bi-file-earmark-text text-primary me-1"></i> Sample Preview</span>
+            <span class="badge rounded-pill bg-primary-subtle text-primary">AI Simplified</span>
+          </div>
+          <div class="p-3 rounded-3 bg-light border mb-3">
+            <div class="hero-preview-label mb-1">Original Legal Text</div>
+            <p class="small text-muted mb-0 fst-italic">
+              "The Lessee shall remit the stipulated monthly consideration no later than the fifth calendar day, failing which a late indemnity charge accrues."
+            </p>
+          </div>
+          <div class="p-3 rounded-3 border" style="background-color: #f0f6ff; border-color: #bfdbfe !important;">
+            <div class="hero-preview-label mb-1">Plain English Meaning</div>
+            <p class="small text-dark mb-0 fw-medium">
+              You must pay rent by the 5th day of every month. If you pay late, you may be charged a late fee.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle me-1"></i>Rights</span>
+            <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-list-check me-1"></i>Obligations</span>
+            <span class="badge bg-danger-subtle text-danger"><i class="bi bi-calendar-event me-1"></i>Deadlines</span>
+            <span class="badge bg-info-subtle text-info-emphasis"><i class="bi bi-chat-dots me-1"></i>AI Chat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold" style="color: var(--navy-800);">Everything You Need to Review Legal Documents</h2>
+      <p class="text-muted mx-auto" style="max-width: 620px;">
+        Built for students, tenants, freelancers, and everyday readers who want clear explanations without confusing legalese.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-file-earmark-arrow-up"></i></div>
+          <h5 class="fw-bold">PDF, DOCX &amp; TXT Upload</h5>
+          <p class="text-muted small mb-0">
+            Securely upload PDF, Word (.docx), or plain text files and automatically extract text and tables.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-magic"></i></div>
+          <h5 class="fw-bold">Plain English Simplifier</h5>
+          <p class="text-muted small mb-0">
+            Gemini AI rewrites dense legal clauses into clear, easy-to-read English and creates a concise summary.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-card-checklist"></i></div>
+          <h5 class="fw-bold">Key Clauses &amp; Deadlines</h5>
+          <p class="text-muted small mb-0">
+            Automatically spots important clauses, your rights, your obligations, and critical dates or notice periods.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="app-card app-card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-chat-square-text"></i></div>
+          <h5 class="fw-bold">RAG Document Chatbot</h5>
+          <p class="text-muted small mb-0">
+            Ask follow-up questions about your document and get cited answers grounded strictly in retrieved sections.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold" style="color: var(--navy-800);">How LegalEase AI Works</h2>
+      <p class="text-muted">Three simple steps from complex document to clear understanding.</p>
+    </div>
+
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="p-3">
+          <div class="step-number">1</div>
+          <h5 class="fw-bold">Create an Account</h5>
+          <p class="text-muted small mb-0">
+            Register securely so your analyzed documents and chat history are saved privately in your dashboard.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3">
+          <div class="step-number">2</div>
+          <h5 class="fw-bold">Upload Your Document</h5>
+          <p class="text-muted small mb-0">
+            Choose a PDF, DOCX, or TXT legal document. LegalEase AI extracts the text, indexes RAG chunks, and analyzes it.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3">
+          <div class="step-number">3</div>
+          <h5 class="fw-bold">Read &amp; Ask Questions</h5>
+          <p class="text-muted small mb-0">
+            Review the plain English summary, clauses, rights, obligations, and deadlines &mdash; or ask the chatbot anything.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bottom CTA -->
+<section class="py-5">
+  <div class="container">
+    <div class="app-card p-4 p-md-5 text-center" style="background: linear-gradient(135deg, #f0f6ff 0%, #ffffff 100%);">
+      <h3 class="fw-bold mb-2" style="color: var(--navy-800);">Ready to simplify your next legal document?</h3>
+      <p class="text-muted mb-4">
+        Sign up in seconds and get instant plain-English breakdowns powered by Gemini AI.
+      </p>
+      <div class="d-flex flex-wrap gap-3 justify-content-center">
+        <a href="{{ url_for('register') if not session.get('user_id') else url_for('dashboard') }}" class="btn btn-navy btn-lg px-4">
+          {% if session.get('user_id') %}Open My Dashboard{% else %}Create Free Account{% endif %}
+        </a>
+        <a href="{{ url_for('dictionary') }}" class="btn btn-outline-navy btn-lg px-4">
+          Explore Legal Dictionary
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

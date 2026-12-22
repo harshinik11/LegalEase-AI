@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Legal Dictionary{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <!-- Header -->
+  <div class="doc-header-banner mb-4">
+    <div class="row align-items-center g-3">
+      <div class="col-md-8">
+        <h2 class="fw-bold mb-1"><i class="bi bi-book-half me-2"></i>Simple Legal Dictionary</h2>
+        <p class="mb-0 opacity-90">Common legal words explained in everyday English for quick reference.</p>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <span id="dictCount" class="badge bg-light text-dark fs-6 px-3 py-2">
+          Showing {{ terms|length }} terms
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Category Filter -->
+  <div class="app-card p-3 p-md-4 mb-4">
+    <div class="row g-3">
+      <div class="col-md-8">
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+          <input
+            type="text"
+            id="dictSearch"
+            class="form-control"
+            placeholder="Search a legal term or keyword (e.g. Indemnity, Lease, Termination)..."
+          />
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select id="dictCategory" class="form-select">
+          <option value="all">All Categories</option>
+          {% for category in categories %}
+            <option value="{{ category }}">{{ category }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dictionary Grid -->
+  <div class="row g-4" id="dictionaryGrid">
+    {% for item in terms %}
+      <div
+        class="col-md-6 col-lg-4 dict-item"
+        data-term="{{ item.term }}"
+        data-definition="{{ item.definition }}"
+        data-category="{{ item.category }}"
+      >
+        <div class="app-card app-card-hover term-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <h5 class="fw-bold mb-0" style="color: var(--navy-800);">{{ item.term }}</h5>
+            <span class="badge term-category-badge rounded-pill">{{ item.category }}</span>
+          </div>
+          <p class="text-muted small mb-0" style="line-height: 1.65;">{{ item.definition }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div id="dictNoResults" class="text-center py-5 d-none">
+    <i class="bi bi-search text-muted" style="font-size: 2.4rem;"></i>
+    <h6 class="fw-bold mt-3">No matching terms found</h6>
+    <p class="text-muted small mb-0">Try another keyword or reset the category filter to "All Categories".</p>
+  </div>
+</div>
+{% endblock %}
