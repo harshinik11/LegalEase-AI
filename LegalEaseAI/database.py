@@ -5,9 +5,15 @@ import os
 import sqlite3
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
-DB_PATH = os.path.join(INSTANCE_DIR, "legalease.db")
 
+# Use writable temporary storage on Vercel
+if os.environ.get("VERCEL"):
+    RUNTIME_DIR = "/tmp/legalease"
+else:
+    RUNTIME_DIR = BASE_DIR
+
+INSTANCE_DIR = os.path.join(RUNTIME_DIR, "instance")
+DB_PATH = os.path.join(INSTANCE_DIR, "legalease.db")
 
 def get_connection(db_path=None):
     """Open a SQLite connection with row access by column name."""
